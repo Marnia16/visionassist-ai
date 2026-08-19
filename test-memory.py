@@ -1,3 +1,4 @@
+import time
 from memory import store_object, recall_object, clear_db
 
 clear_db()  # start fresh each test run
@@ -6,7 +7,7 @@ clear_db()  # start fresh each test run
 store_object("keys", "table", ["laptop"])
 store_object("bottle", "desk", ["phone"])
 store_object("keys", "shelf", ["backpack"])  # more recent keys sighting
-
+time.sleep(65)
 # Test recall
 print(recall_object("keys"))     # should return SHELF (most recent), not table
 print(recall_object("bottle"))   # should return desk beside phone

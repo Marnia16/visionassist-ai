@@ -19,6 +19,25 @@ def store_object(object_name: str, location: str, nearby_objects: list) -> dict:
     conn.commit()
     conn.close()
     return {"stored": True, "object": object_name}
+def time_ago(timestamp_str: str) -> str:
+    """Converts an ISO timestamp into a natural spoken time phrase."""
+    then = datetime.datetime.fromisoformat(timestamp_str)
+    now = datetime.datetime.now()
+    diff = now - then
+    seconds = diff.total_seconds()
+
+    if seconds < 60:
+        return "just now"
+    elif seconds < 3600:
+        minutes = int(seconds // 60)
+        return f"about {minutes} minute{'s' if minutes != 1 else ''} ago"
+    elif seconds < 86400:
+        hours = int(seconds // 3600)
+        return f"about {hours} hour{'s' if hours != 1 else ''} ago"
+    else:
+        days = int(seconds // 86400)
+        return f"about {days} day{'s' if days != 1 else ''} ago"
+
 
 def recall_object(object_name: str) -> dict:
     conn = init_db()
@@ -33,12 +52,15 @@ def recall_object(object_name: str) -> dict:
 
     location, nearby, ts = row
     nearby_str = f" beside your {nearby.split(',')[0]}" if nearby else ""
+    ago_str = time_ago(ts)
+
     return {
         "found": True,
-        "spoken_response": f"Your {object_name} was last seen on the {location}{nearby_str}.",
+        "spoken_response": f"Your {object_name} was last seen on the {location}{nearby_str}, {ago_str}.",
         "location": location,
         "nearby": nearby.split(",") if nearby else [],
-        "timestamp": ts
+        "timestamp": ts,
+        "time_ago": ago_str
     }
 
 def clear_db():
